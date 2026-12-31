@@ -53,7 +53,7 @@
 | โฟลเดอร์ | เนื้อหา |
 |---|---|
 | `report/` | `G1_study_report_round1.pdf` (รายงานการศึกษา 35 หน้า), `team_report_round1.pdf/.md` (รายงานทีม), `load_benchmark_round1.md` และ `latex/` (ต้นฉบับ XeLaTeX) |
-| `data/` | สรุปรายข้อต่อและทั้งตัวข้าม seed, เหตุการณ์ชนเพดาน, สถานะราย run และข้อมูลตามเวลา |
+| `data/` | สรุปรายข้อต่อและทั้งตัวข้าม seed, เหตุการณ์รายข้อต่อ, สถานะราย run และข้อมูลตามเวลา |
 | `figures/` | กราฟ 20 ไฟล์ และภาพลำดับท่าทาง 5 ไฟล์ |
 | `explorer/` | หน้าเว็บดูผลพร้อมวิดีโอ 5 กรณี เปิด `index.html` ในเบราว์เซอร์ |
 | `scripts/` | รัน simulation, คำนวณตัวชี้วัด, สร้างกราฟและวิดีโอ |
@@ -61,8 +61,8 @@
 
 ### ข้อมูลใน `data/`
 
-- `summary_joints_<case>_across_seeds.csv`, `summary_system_<case>.csv`: มัธยฐาน ต่ำสุด และสูงสุดข้าม seed แยกตามช่วง
-- `events_<case>.csv`: ช่วงที่แรงบิดเกินเกณฑ์ของทุก seed
+- `summary_joints_<case>_across_seeds.csv`, `summary_system_<case>.csv`: มัธยฐานและค่าสูงสุดข้าม seed แยกตามช่วง
+- `events_<case>.csv`: เหตุการณ์แรงบิดสูงและช่วงคืนกำลังกลของทุก seed
 - `runs_<case>.csv`: ล้มหรือไม่ และความสูงต่ำสุดของ pelvis
 - `envelope10ms_<case>_s<seed>.csv.gz`: ค่าต่ำสุด/สูงสุดในทุกช่วง 10 ms โดย seed 0 มีครบ 29 ข้อ ส่วน seed อื่นมีเฉพาะบางข้อ
 
