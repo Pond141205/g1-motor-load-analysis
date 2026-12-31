@@ -1,5 +1,5 @@
-"""Rebuild CSV files from the data embedded in explorer/index.html.
-usage: python3 scripts/export_explorer_csv.py explorer/index.html data"""
+"""Rebuild CSV files from the data embedded in extras/explorer/index.html.
+usage: python3 scripts/export_explorer_csv.py extras/explorer/index.html data"""
 import base64, csv, gzip, json, pathlib, re, sys
 import numpy as np
 
