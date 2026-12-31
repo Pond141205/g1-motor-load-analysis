@@ -99,7 +99,6 @@
 
 - `timeseries_raw_<case>_s<seed>.npz`: เดินและวิ่งครบ 20 run (3.67 GB)
 - `raw_run_metadata.zip`: manifest และผลตรวจคุณภาพของแต่ละ run
-- `g1_load_analysis_small_files.zip`: บันทึกงาน รายงานระหว่างทาง log และสคริปต์ช่วงแรก
 - `SHA256SUMS_raw.txt`: ใช้ตรวจไฟล์ด้วย `sha256sum -c`
 
 ### ที่มาของไฟล์
