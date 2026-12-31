@@ -77,6 +77,14 @@ Larger data is in the releases: [1 kHz time series](https://github.com/Pond14120
 
 The CSV files in `data/` were rebuilt from the viewer's data, and the scripts were restored from the project history and have not been re-run since. File details and rebuild steps are in the [Thai README](README_TH.md). Re-running the simulation also needs GR00T-WholeBodyControl, the SONIC models and a separate recorder project, which are not included.
 
+## Use of AI
+
+I did this project with Claude (Anthropic) as an assistant.
+
+- **My part:** set the question and scope, chose the motions and what to measure (peak torque and how long it lasts, returned power, a 0.1 ms time step), approved the test plan, and watched the motion in the simulator to judge whether it was usable. The first controller was dropped because its motion looked wrong, and the project moved to GEAR-SONIC.
+- **AI-assisted:** detailed test planning, the simulation and analysis scripts, running the test batches, the plots, the drafts of the reports and README, and the viewer.
+- **Numbers:** every result is calculated from data recorded in MuJoCo, not estimated by AI.
+
 ## Credits
 
 Robot model and GEAR-SONIC policy: [NVlabs/GR00T-WholeBodyControl](https://github.com/NVlabs/GR00T-WholeBodyControl). Simulator: [MuJoCo](https://mujoco.org). The robot is made by Unitree. This project is not affiliated with either company.
