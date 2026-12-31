@@ -77,9 +77,17 @@
 
 ไฟล์ใน release มาจากชุดข้อมูลต้นฉบับโดยตรง
 
+### ข้อมูลดิบ 0.1 ms
+
+ดาวน์โหลดจาก release [Round 1 raw data (0.1 ms)](https://github.com/Pond141205/g1-motor-load-analysis/releases/tag/round1-raw)
+
+- `timeseries_raw_<case>_s<seed>.npz`: เดินและวิ่งครบ 20 run (3.67 GB)
+- `raw_run_metadata.zip`: manifest และผลตรวจคุณภาพของแต่ละ run
+- `SHA256SUMS_raw.txt`: ใช้ตรวจไฟล์ด้วย `sha256sum -c`
+
 ### ที่มาของไฟล์
 
-ไฟล์ใน repo (ไม่รวม release) กู้จากรายงาน, Load Explorer และประวัติงานเดิม ไม่ได้คัดลอกจาก zip ต้นฉบับ
+ไฟล์ใน repo (ไม่รวม release ทั้งสองชุด) กู้จากรายงาน, Load Explorer และประวัติงานเดิม ไม่ได้คัดลอกจาก zip ต้นฉบับ
 
 - CSV สร้างคืนจากข้อมูลใน `explorer/index.html` ด้วย `scripts/export_explorer_csv.py` จึงมีความละเอียดเท่าที่ explorer เก็บไว้
 - สคริปต์และ LaTeX สร้างคืนจากประวัติการแก้ไข ผ่านการตรวจ syntax แต่ยังไม่ได้รัน simulation ซ้ำ
@@ -87,7 +95,6 @@
 
 ### สิ่งที่ยังไม่มี
 
-- ข้อมูลดิบ 0.1 ms `timeseries.npz` ของเดินและวิ่ง 20 run (3.67 GB) เก็บอยู่ในเครื่องที่ใช้รันเท่านั้น
 - ข้อมูลดิบ 0.1 ms ของกระโดด 6 run ไม่พบในโฟลเดอร์งานเดิม มีเฉพาะ 1 kHz
 
 ### การรันซ้ำ
