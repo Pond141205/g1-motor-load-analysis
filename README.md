@@ -50,4 +50,41 @@
 
 ## ไฟล์ใน repo
 
-ตอนนี้มีเฉพาะสรุปนี้ รายงาน 35 หน้า, CSV 72 ไฟล์, กราฟ/ภาพ 30 ไฟล์ และสคริปต์ 9 ไฟล์ จะเพิ่มจากชุด `G1_load_sim_round1_full.zip`
+| โฟลเดอร์ | เนื้อหา |
+|---|---|
+| `report/` | `G1_study_report_round1.pdf` (รายงานการศึกษา 35 หน้า), `team_report_round1.pdf/.md` (รายงานทีม), `load_benchmark_round1.md` และ `latex/` (ต้นฉบับ XeLaTeX) |
+| `data/` | สรุปรายข้อต่อและทั้งตัวข้าม seed, เหตุการณ์ชนเพดาน, สถานะราย run และข้อมูลตามเวลา |
+| `figures/` | กราฟ 20 ไฟล์ และภาพลำดับท่าทาง 5 ไฟล์ |
+| `explorer/` | หน้าเว็บดูผลพร้อมวิดีโอ 5 กรณี เปิด `index.html` ในเบราว์เซอร์ |
+| `scripts/` | รัน simulation, คำนวณตัวชี้วัด, สร้างกราฟและวิดีโอ |
+| `docs/` | `SONIC_PORT_SPEC.md` รายละเอียดการต่อ policy SONIC เข้ากับ MuJoCo |
+
+### ข้อมูลใน `data/`
+
+- `summary_joints_<case>_across_seeds.csv`, `summary_system_<case>.csv`: มัธยฐาน ต่ำสุด และสูงสุดข้าม seed แยกตามช่วง
+- `events_<case>.csv`: ช่วงที่แรงบิดเกินเกณฑ์ของทุก seed
+- `runs_<case>.csv`: ล้มหรือไม่ และความสูงต่ำสุดของ pelvis
+- `envelope10ms_<case>_s<seed>.csv.gz`: ค่าต่ำสุด/สูงสุดในทุกช่วง 10 ms โดย seed 0 มีครบ 29 ข้อ ส่วน seed อื่นมีเฉพาะบางข้อ
+
+### ที่มาของไฟล์
+
+ชุดนี้กู้จากรายงาน, Load Explorer และประวัติงานเดิม ไม่ได้คัดลอกจาก zip ต้นฉบับ
+
+- CSV สร้างคืนจากข้อมูลใน `explorer/index.html` ด้วย `scripts/export_explorer_csv.py` จึงมีความละเอียดเท่าที่ explorer เก็บไว้
+- สคริปต์และ LaTeX สร้างคืนจากประวัติการแก้ไข ผ่านการตรวจ syntax แต่ยังไม่ได้รัน simulation ซ้ำ
+- PDF 35 หน้า compile ใหม่จาก LaTeX และ CSV ข้างต้น
+
+### สิ่งที่ยังไม่มี
+
+- `timeseries_*.csv` ที่ 1 kHz และ `summary_joints_<case>.csv` แยกราย seed (อยู่ใน `G1_load_sim_round1_full.zip`)
+- ข้อมูลดิบ 0.1 ms `timeseries.npz` (อยู่ในเครื่องที่ใช้รัน)
+
+### การรันซ้ำ
+
+ต้องมี [GR00T-WholeBodyControl](https://github.com/NVlabs/GR00T-WholeBodyControl), โมเดล GEAR-SONIC และโปรเจกต์ `neural-inspector-live` (ตัวบันทึกข้อมูล) ซึ่งไม่ได้รวมไว้ที่นี่ ค่า path เริ่มต้นในสคริปต์อิงเครื่องเดิม ต้องแก้หรือส่งผ่าน argument
+
+```bash
+python3 scripts/export_explorer_csv.py explorer/index.html data   # สร้าง CSV
+cd report/latex && python3 gen_assets.py ../../data                # สร้างตารางและกราฟของรายงาน
+xelatex main.tex                                                   # รัน 3 รอบ
+```

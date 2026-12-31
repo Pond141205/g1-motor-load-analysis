@@ -1,0 +1,6 @@
+scenario,seed,fell,pelvis_z_min_m
+walkdef,0,False,0.7184
+walkdef,1,False,0.7239
+walkdef,2,False,0.721
+walkdef,3,False,0.7255
+walkdef,4,False,0.7196

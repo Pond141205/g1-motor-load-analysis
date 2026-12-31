@@ -1,0 +1,6 @@
+scenario,seed,fell,pelvis_z_min_m
+run20,0,False,0.6621
+run20,1,False,0.6783
+run20,2,False,0.6761
+run20,3,False,0.6787
+run20,4,False,0.671

@@ -1,0 +1,272 @@
+% คอมไพล์ด้วย XeLaTeX (Overleaf: Menu > Compiler > XeLaTeX) รัน 2-3 รอบ
+\documentclass[12pt,a4paper]{report}
+\usepackage[top=2.5cm,bottom=2.5cm,left=3cm,right=2.3cm,headheight=16pt]{geometry}
+\usepackage{fontspec,amsmath,graphicx,booktabs,multirow,tabularx,xcolor,caption,titlesec,setspace,fancyhdr,enumitem,float,pdflscape,xurl}
+\setmainfont{Sarabun}[Path=fonts/,Extension=.ttf,UprightFont=*_400Regular,ItalicFont=*_400Regular_Italic,BoldFont=*_700Bold,BoldItalicFont=*_700Bold_Italic]
+\XeTeXlinebreaklocale "th"
+\XeTeXlinebreakskip=0pt plus 1pt minus 0.1pt
+\defaultfontfeatures{}
+\setstretch{1.35}
+\setlength{\parindent}{1.2cm}
+\setlength{\emergencystretch}{3em}
+\definecolor{accent}{HTML}{123F6D}
+\usepackage[hidelinks,unicode]{hyperref}
+\newcommand{\code}[1]{{\small\ttfamily\detokenize{#1}}}
+\renewcommand{\chaptername}{บทที่}
+\renewcommand{\contentsname}{สารบัญ}
+\renewcommand{\listfigurename}{สารบัญภาพ}
+\renewcommand{\listtablename}{สารบัญตาราง}
+\renewcommand{\bibname}{เอกสารอ้างอิง}
+\renewcommand{\appendixname}{ภาคผนวก}
+\renewcommand{\figurename}{ภาพที่}
+\renewcommand{\tablename}{ตารางที่}
+\captionsetup{font=small,labelfont=bf,labelsep=quad,skip=6pt,justification=raggedright,singlelinecheck=true}
+\titleformat{\chapter}[block]{\LARGE\bfseries\color{accent}}{\chaptertitlename\ \thechapter}{0.7em}{}
+\titlespacing*{\chapter}{0pt}{-10pt}{16pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize การวิเคราะห์ภาระทางกลของข้อต่อหุ่นยนต์ Unitree G1}\fancyhead[R]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\footnotesize\thepage}\renewcommand{\headrulewidth}{0pt}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist{itemsep=2pt,topsep=4pt}
+% ภาพของแต่ละท่า: #1 รหัส #2 ชื่อท่า
+\newcommand{\scenestrip}[2]{\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/strip_#1.png}\caption{ลำดับท่าทางของหุ่นจากการจำลองกรณี#2 (seed 0)}\label{fig:strip-#1}\end{figure}}
+\newcommand{\sysfig}[3]{\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/fig_#1_system.png}\caption[กำลังกลรวมทั้งตัว กรณี#2]{กำลังกลรวมทั้งตัวและความเร็วของเชิงกราน กรณี#2 (seed 0) #3}\label{fig:sys-#1}\end{figure}}
+\newcommand{\keytable}[3]{\begin{table}[H]\centering\caption[ภาระของข้อต่อหลัก กรณี#2]{ภาระของข้อต่อหลัก กรณี#2 ตลอด run แสดงเป็นมัธยฐาน (สูงสุด) ข้าม #3 seed}\label{tab:key-#1}\resizebox{\linewidth}{!}{\input{tables/key_#1.tex}}\end{table}}
+\newcommand{\authorname}{ธีรานนท์ ธรรมโชติวรศิริ}
+\newcommand{\reportdate}{22 ธันวาคม 2569}
+\hypersetup{pdftitle={การวิเคราะห์ภาระทางกลของข้อต่อหุ่นยนต์ฮิวแมนนอยด์ Unitree G1 ด้วยการจำลองเชิงพลศาสตร์},pdfauthor={\authorname}}
+\begin{document}
+\begin{titlepage}
+\centering\setstretch{1.4}
+{\large รายงานการศึกษา\par}
+\vspace{2.6cm}
+{\LARGE\bfseries\color{accent} การวิเคราะห์ภาระทางกลของข้อต่อ\\หุ่นยนต์ฮิวแมนนอยด์ Unitree G1\\ด้วยการจำลองเชิงพลศาสตร์\par}
+\vspace{0.5cm}
+{\large Joint-Level Mechanical Load Analysis of the Unitree G1 Humanoid\\by Dynamic Simulation\par}
+\vspace{0.4cm}
+{รอบที่ 1: เดิน วิ่ง และกระโดดบนพื้นเรียบ\par}
+\vfill
+{\large จัดทำโดย\\ \authorname\par}
+\vfill
+{สถาบันวิทยาการหุ่นยนต์ภาคสนาม\\มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี\par}
+\vspace{0.4cm}{\reportdate\par}
+\end{titlepage}
+\pagenumbering{roman}
+
+\chapter*{บทคัดย่อ}\addcontentsline{toc}{chapter}{บทคัดย่อ}
+รายงานนี้ศึกษาภาระทางกลรายข้อต่อของหุ่นยนต์ฮิวแมนนอยด์ Unitree G1 เพื่อใช้เป็นข้อมูลอ้างอิงในการออกแบบหุ่นยนต์ฮิวแมนนอยด์ของทีมวิจัย ทั้งการเลือกมอเตอร์ ระบบไฟฟ้ากำลัง แบตเตอรี่ และวัสดุ ผู้ศึกษาจำลองหุ่นขนาด 29 องศาอิสระใน MuJoCo ควบคุมด้วย policy GEAR-SONIC ใช้ time step 0.1 ms ใน 5 กรณี ได้แก่ เดิน 0.5 m/s เดินปกติ (วัดได้ 0.89 m/s) วิ่งที่คำสั่ง 1.5 และ 2.0 m/s และกระโดดขาเดียว รวม 26 run หุ่นไม่ล้มในทุก run
+
+ผลการจำลองพบว่าภาระสูงสุดเกิดในช่วงเปลี่ยนสถานะ ไม่ใช่ช่วงเดินหรือวิ่งคงที่ ขณะวิ่ง 2.0 m/s แรงบิดสูงสุดของเข่าซ้ายมีมัธยฐาน 126 N·m และค่าสูงสุดข้าม seed 131 N·m สูงกว่าค่า 120 N·m ที่ผู้ผลิตประกาศสำหรับรุ่น EDU ส่วน ankle pitch ขวาแตะเพดานแรงบิด 50 N·m ของแบบจำลอง โดยกรณีกระโดดแตะเพดานรวม 253 ms (สูงสุด 516 ms) เมื่อหยุดจากการวิ่ง 2.0 m/s กำลังกลสุทธิที่ทั้งตัวคืนสูงสุด 1,079 W (สูงสุด 1,240 W) และลดเหลือ 768 W (สูงสุด 831 W) เมื่อเฉลี่ยในหน้าต่าง 50 ms
+
+ค่าทั้งหมดเป็นกำลังกลที่ข้อต่อ ยังไม่รวมการสูญเสียในมอเตอร์ เกียร์ และไดรเวอร์ กำลังกลที่เป็นลบจึงไม่ใช่ปริมาณไฟฟ้าที่ไหลกลับเข้าแบตเตอรี่ การขึ้นลงบันไดและการลุกนั่งยังไม่ได้จำลองในรอบนี้
+
+\medskip\noindent\textbf{คำสำคัญ:} หุ่นยนต์ฮิวแมนนอยด์, Unitree G1, แรงบิดข้อต่อ, กำลังกล, การจำลองเชิงพลศาสตร์, MuJoCo
+
+\chapter*{Abstract}\addcontentsline{toc}{chapter}{Abstract}
+This study quantifies joint-level mechanical loads of the Unitree G1 humanoid as reference data for sizing the actuators, power electronics, battery and structure of an in-house humanoid. A 29-DoF model was simulated in MuJoCo at a 0.1 ms time step under the GEAR-SONIC whole-body policy. Five cases were run: walking at 0.5 m/s, default walking (0.89 m/s measured), running at commanded speeds of 1.5 and 2.0 m/s, and one-legged jumping. All 26 runs finished without a fall.
+
+Peak loads occurred in transitions, not in steady gait. At 2.0 m/s the left knee peaked at 126 N·m (median over seeds; maximum 131 N·m), above the 120 N·m published for the G1 EDU. The right ankle pitch joint reached the 50 N·m model limit, for a total of 253 ms (maximum 516 ms) in jumping. When stopping from 2.0 m/s, net mechanical power returned by all joints peaked at 1,079 W (maximum 1,240 W), falling to 768 W (maximum 831 W) when averaged over 50 ms.
+
+All values are mechanical, at the joint. Motor, gearbox and driver losses are not modelled, so negative mechanical power is not battery regeneration. Stair climbing and sit-to-stand were not simulated in this round.
+
+\medskip\noindent\textbf{Keywords:} humanoid robot, Unitree G1, joint torque, mechanical power, dynamic simulation, MuJoCo
+
+{\setstretch{1.1}\tableofcontents\listoffigures\listoftables}
+\clearpage\pagenumbering{arabic}
+
+\chapter{บทนำ}
+\section{ที่มาและความสำคัญ}
+ทีมวิจัยกำลังศึกษาหุ่นยนต์ Unitree G1 เพื่อพัฒนาหุ่นยนต์ฮิวแมนนอยด์ของตนเอง การเลือกมอเตอร์และออกแบบระบบไฟฟ้าต้องรู้ว่าข้อต่อแต่ละข้อรับแรงบิดเท่าใด หมุนเร็วเท่าใด และรับภาระสูงสุดนานเพียงใด แต่ผู้ผลิตประกาศแรงบิดสูงสุดเฉพาะข้อเข่า \cite{unitree} การจำลองจึงเป็นวิธีที่ให้ข้อมูลครบทุกข้อต่อได้ก่อนทดสอบกับหุ่นจริง
+\section{วัตถุประสงค์}
+\begin{enumerate}
+\item หาแรงบิด ความเร็วเชิงมุม และกำลังกลของข้อต่อทั้ง 29 ข้อของ G1 ในท่าเคลื่อนที่หลัก
+\item หาค่าสูงสุดพร้อมระยะเวลาที่คงอยู่ และช่วงเวลาที่ข้อต่อคืนกำลังกล
+\item สรุปข้อสังเกตสำหรับการเลือกมอเตอร์และการออกแบบระบบไฟฟ้าของหุ่นที่ทีมพัฒนา
+\end{enumerate}
+\section{ขอบเขต}
+รอบนี้ครอบคลุมค่าทางกลของการเดิน วิ่ง และกระโดดบนพื้นเรียบ ด้วยแบบจำลอง G1 ที่ไม่มีมือและไม่ถือน้ำหนัก ไม่รวมกำลังไฟฟ้า ประสิทธิภาพของมอเตอร์ เกียร์ และไดรเวอร์ ซึ่งทีมจะเพิ่มภายหลัง ผลที่ได้เป็นภาระของ G1 ภายใต้ policy ควบคุมหนึ่งตัว ไม่ใช่ข้อกำหนดของหุ่นที่ทีมจะสร้าง
+\section{กรณีศึกษาและสถานะ}
+\begin{table}[H]\centering\small\caption{กรณีศึกษาและสถานะ}\label{tab:status}
+\begin{tabularx}{\linewidth}{@{}L{4.6cm}L{2.5cm}Y@{}}\toprule
+หัวข้อ & สถานะ & รายละเอียด\\\midrule
+ระบบจำลองและบันทึกภาระรายข้อต่อ & เสร็จ & สคริปต์จำลอง คำนวณ และสร้างกราฟ (ภาคผนวก ค)\\
+เดิน 0.5 m/s และเดินปกติ & เสร็จ & 10 run, หัวข้อ \ref{sec:walk}\\
+วิ่ง 1.5 และ 2.0 m/s & เสร็จ & 10 run, หัวข้อ \ref{sec:run}\\
+กระโดด & เสร็จ & 6 run, หัวข้อ \ref{sec:jump}\\
+ขึ้นและลงบันได & ยังไม่ได้ทำ & ยังไม่มีข้อมูลท่าทางของ G1 (หัวข้อ \ref{sec:future})\\
+ลุกและนั่งเก้าอี้ & ยังไม่ได้ทำ & ยังไม่มีข้อมูลท่าทางของ G1 (หัวข้อ \ref{sec:future})\\
+ชุดข้อมูลและหน้าแสดงผล & เสร็จ & CSV 72 ไฟล์ กราฟและภาพ 30 ไฟล์ และหน้าเว็บแสดงคลิปคู่กับกราฟ\\\bottomrule
+\end{tabularx}\end{table}
+
+\chapter{ข้อมูลอ้างอิงและตัวชี้วัด}
+\section{ข้อมูลจากผู้ผลิต}
+\begin{table}[H]\centering\small\caption{ข้อมูลของ Unitree G1 ที่ผู้ผลิตประกาศ \cite{unitree}}\label{tab:spec}
+\begin{tabular}{@{}lll@{}}\toprule
+รายการ & G1 & G1 EDU\\\midrule
+มวลรวมแบตเตอรี่ & ประมาณ 35 kg & ประมาณ 35 kg ขึ้นไป\\
+แรงบิดสูงสุดของข้อเข่า & 90 N·m & 120 N·m\\
+แบตเตอรี่ & ลิเทียม 13 เซลล์อนุกรม 9000 mAh & ลิเทียม 13 เซลล์อนุกรม 9000 mAh\\
+ระยะเวลาใช้งาน & ประมาณ 2 ชั่วโมง & ประมาณ 2 ชั่วโมง\\
+เครื่องชาร์จ & 54 V 5 A & 54 V 5 A\\\bottomrule
+\end{tabular}\end{table}
+การจำลองจำกัดแรงบิดด้วยค่า \texttt{ctrlrange} ในไฟล์แบบจำลอง MJCF ได้แก่ hip 88, knee 139, ankle 50, waist yaw 88, waist roll/pitch 50 และแขน 25 N·m (wrist pitch/yaw 5 N·m) ค่าของเข่าสูงกว่าที่ผู้ผลิตประกาศ จึงไม่ควรถือว่า \texttt{ctrlrange} เป็นข้อกำหนดของโรงงาน รายงานนี้ใช้ 120 N·m เป็นเส้นอ้างอิงของข้อเข่า
+\section{นิยามตัวชี้วัด}
+กำลังกลของข้อต่อ $j$ ในแต่ละ step คำนวณจากแรงบิดที่ต้น step และความเร็วเชิงมุมเฉลี่ยของ step นั้น
+\begin{equation}
+P_j[k]=\tau_j[k]\,\frac{\omega_j[k]+\omega_j[k+1]}{2},\qquad
+P_\mathrm{sys}[k]=\sum_{j=1}^{29}P_j[k]
+\end{equation}
+$P_j>0$ หมายถึงมอเตอร์ขับข้อต่อ และ $P_j<0$ หมายถึงข้อต่อคืนกำลังกล $P_\mathrm{sys}$ รวมทุกข้อ ณ เวลาเดียวกัน จึงหักลบกันระหว่างข้อที่ขับกับข้อที่คืนกำลังแล้ว สัญลักษณ์ $P^+$ และ $P^-$ ในตารางคือขนาดของกำลังด้านบวกและด้านลบ พลังงานด้านขับและด้านคืนคือ
+\begin{equation}
+E^+=\sum_k\max(P[k],0)\,\Delta t,\qquad E^-=\sum_k\max(-P[k],0)\,\Delta t
+\end{equation}
+ค่า ``50 ms'' คือค่าสูงสุดของค่าเฉลี่ยเคลื่อนที่ในหน้าต่าง $T=50$ ms
+\begin{equation}
+\bar{x}_{T}=\max_k\frac{1}{N}\sum_{i=0}^{N-1}x[k+i],\qquad N=T/\Delta t
+\end{equation}
+โดย $x$ คือ $|\tau|$ หรือ $\pm P$ ส่วน ``ชนเพดาน'' คือเวลารวมใน run ที่ $|\tau|$ ถึง \texttt{ctrlrange} (เกณฑ์คำนวณ 99.9\%)
+
+ค่าในตารางผลเขียนเป็น \emph{มัธยฐาน (สูงสุด)} ข้าม seed โดยหาค่าสูงสุดของแต่ละ run ก่อน แล้วจึงหามัธยฐานและค่าสูงสุดระหว่าง run
+
+\chapter{วิธีการศึกษา}
+\section{แบบจำลองและตัวควบคุม}
+แบบจำลองเป็น G1 29 องศาอิสระจาก repository GR00T-WholeBodyControl ของ NVIDIA \cite{gr00t} จำลองใน MuJoCo \cite{mujoco} ตัวควบคุมคือ GEAR-SONIC \cite{sonic} ซึ่งเป็น policy ควบคุมทั้งตัวแบบติดตามท่าทาง policy ให้ตำแหน่งเป้าหมายที่ 50 Hz จากนั้นตัวควบคุม PD คำนวณแรงบิดทุก step ของการจำลอง
+\begin{table}[H]\centering\small\caption{การตั้งค่าการจำลอง}\label{tab:setup}
+\begin{tabularx}{\linewidth}{@{}L{4cm}Y@{}}\toprule
+รายการ & ค่า\\\midrule
+time step & 0.1 ms (10 kHz)\\
+เดินและวิ่ง & สั่งผ่าน SONIC planner V2: ยืน 1 s เริ่มเคลื่อนที่ที่ 1 s สั่งหยุดที่ 11 s และจบที่ 15 s\\
+กระโดด & คลิปท่ากระโดดขาเดียวที่มากับ SONIC \code{tired_one_leg_jumping_R_001__A359} ยาวประมาณ 10 s บันทึก 11 s\\
+จำนวน run & เดินและวิ่งกรณีละ 5 seed, กระโดด 6 seed รวม 26 run\\
+ความต่างระหว่าง seed & seed 0 ใช้ท่าเริ่มต้นมาตรฐาน seed อื่นเพิ่มสัญญาณรบกวนแบบเกาส์ $\sigma=0.01$ rad ที่มุมข้อต่อเริ่มต้น\\
+เวอร์ชัน MuJoCo & 3.3.4 (เดินและวิ่ง), 4.0.1 (กระโดด)\\
+พื้นและน้ำหนักบรรทุก & พื้นเรียบ ไม่มีมือ ไม่ถือวัตถุ\\\bottomrule
+\end{tabularx}\end{table}
+\section{การแบ่งช่วงเวลา}
+ข้อมูลช่วงตั้งหุ่นก่อนเริ่มท่าถูกตัดออก กรณีเดินและวิ่งแบ่งเป็นช่วงเริ่มเคลื่อนที่ ช่วงความเร็วคงที่ และช่วงหยุด ช่วงคงที่เริ่มเมื่อความเร็วเฉลี่ย 1 s อยู่ใน $\pm10\%$ ของความเร็วคงที่ และช่วงหยุดจบเมื่อความเร็วเฉลี่ยต่ำกว่า 0.05 m/s เกณฑ์ทั้งสองเป็นค่าที่ผู้ศึกษากำหนด
+\section{การตรวจสอบความถูกต้อง}
+\begin{description}[leftmargin=0pt,style=unboxed]
+\item[ผลของ time step] ที่ 5 ms ค่าสูงสุดของกำลังสูงเกินจริงประมาณ 2--3 เท่า เช่น $P^+$ ของข้อเท้าขณะเดินได้ 279 W เทียบกับ 92 W ที่ 0.1 ms จึงใช้ 0.1 ms กับทุก run ที่รายงาน
+\item[เวอร์ชันของตัวจำลอง] คลิปเดินเดียวกันบน MuJoCo 3.3.4 และ 4.0.1 ให้ความสูงต่ำสุดของเชิงกราน 0.7331 และ 0.7332 m
+\item[ความครบถ้วนของข้อมูล] ทุก run มีข้อมูลครบทุก step คือ 150,000 จุดสำหรับเดินและวิ่ง และ 109,800 จุดสำหรับกระโดด
+\item[ลักษณะการเคลื่อนที่] ผู้ศึกษาดูการเคลื่อนที่ผ่าน viewer ทุกท่า หุ่นไม่ล้มและแขนแกว่งเป็นธรรมชาติ ความสูงต่ำสุดของเชิงกรานตลอดทุก run คือ 0.63 m ในกรณีกระโดด
+\end{description}
+
+\chapter{ผลการศึกษา}
+\section{ภาพรวมทุกกรณี}
+แรงบิดเพิ่มขึ้นตามความหนักของท่า ankle pitch เข้าใกล้หรือแตะเพดานในทุกกรณี hip roll แตะเพดานในบาง run ของการวิ่ง 1.5 m/s และในทุก run ของการกระโดด ส่วนเข่าไม่ถึงเพดานของแบบจำลองในกรณีใด (ภาพที่ \ref{fig:cmp-torque}) ผลรายข้อครบ 29 ข้ออยู่ในภาคผนวก ก
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/cmp_torque.pdf}\caption[แรงบิดสูงสุดของข้อต่อขาเทียบกับเพดาน]{แรงบิดสูงสุดของข้อต่อขาเทียบกับ \texttt{ctrlrange} แสดงข้างที่รับภาระมากกว่า แท่งคือมัธยฐานข้าม seed และเส้นดำคือค่าสูงสุดข้าม seed}\label{fig:cmp-torque}\end{figure}
+
+กำลังกลสุทธิที่ทั้งตัวคืนสูงสุดเกิดในช่วงหยุดจากการวิ่งและในท่ากระโดด (ตารางที่ \ref{tab:system}) ค่าสูงสุดเหล่านี้เกิดขึ้นสั้นมาก เมื่อเฉลี่ยในหน้าต่าง 100 ms กรณีวิ่ง 2.0 m/s เหลือ 405 W (สูงสุด 538 W) จากค่าชั่วขณะ 1,079 W (สูงสุด 1,240 W)
+\begin{table}[H]\centering\caption[กำลังและพลังงานกลรวมทั้งตัวแยกตามช่วง]{กำลังและพลังงานกลรวมทั้งตัวแยกตามช่วง แสดงเป็นมัธยฐาน (สูงสุด) ข้าม seed เวลาและความเร็วเป็นมัธยฐาน}\label{tab:system}
+\resizebox{\linewidth}{!}{\input{tables/system.tex}}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/cmp_psys.pdf}\caption[กำลังกลสุทธิที่ทั้งตัวคืนเทียบกับหน้าต่างเฉลี่ย]{กำลังกลสุทธิที่ทั้งตัวคืนเทียบกับความยาวหน้าต่างเฉลี่ย จุดคือมัธยฐานข้าม seed และขีดบนคือค่าสูงสุดข้าม seed}\label{fig:cmp-psys}\end{figure}
+
+\section{การเดิน}\label{sec:walk}
+การเดิน 0.5 m/s ได้ความเร็วจริง 0.49 m/s ในช่วงคงที่ และไม่มีข้อใดถึงเพดาน ข้อที่รับแรงบิดใกล้เพดานที่สุดคือ ankle pitch ซ้าย 45 N·m (สูงสุด 47 N·m) จากเพดาน 50 N·m
+\scenestrip{walk05}{เดิน 0.5 m/s}
+\sysfig{walk05}{เดิน 0.5 m/s}{พื้นหลังแสดงช่วงของการเคลื่อนที่}
+\keytable{walk05}{เดิน 0.5 m/s}{5}
+การเดินปกติได้ความเร็ว 0.89 m/s ankle pitch ซ้ายแตะเพดานรวม 2 ms (สูงสุด 34 ms) กำลังที่เข่าขวาคืนเพิ่มจาก 54 W เป็น 169 W เมื่อเทียบกับการเดิน 0.5 m/s ขณะที่กำลังกลเฉลี่ยของทั้งตัวในช่วงคงที่ยังอยู่ที่ประมาณ 6 W
+\scenestrip{walkdef}{เดินปกติ}
+\sysfig{walkdef}{เดินปกติ}{}
+\keytable{walkdef}{เดินปกติ}{5}
+
+\section{การวิ่ง}\label{sec:run}
+คำสั่ง 1.5 m/s ได้ความเร็วจริง 1.69 m/s ภาระที่เด่นคือช่วงหยุด เข่าซ้ายคืนกำลังกลสูงสุด 882 W (สูงสุด 909 W) และทั้งตัวคืนสุทธิ 1,035 W (สูงสุด 1,106 W) เทียบกับ 341 W ในช่วงวิ่งคงที่
+\scenestrip{run15}{วิ่ง 1.5 m/s}
+\sysfig{run15}{วิ่ง 1.5 m/s}{}
+\keytable{run15}{วิ่ง 1.5 m/s}{5}
+คำสั่ง 2.0 m/s ได้ความเร็วจริง 2.05 m/s เข่าซ้ายรับแรงบิดสูงสุด 126 N·m (สูงสุด 131 N·m) ในช่วงเริ่มเคลื่อนที่ เกินเส้นอ้างอิง 120 N·m ส่วนช่วงวิ่งคงที่อยู่ที่ 110 N·m (สูงสุด 111 N·m) ankle pitch ขวาแตะเพดานรวม 95 ms (สูงสุด 122 ms)
+\scenestrip{run20}{วิ่ง 2.0 m/s}
+\sysfig{run20}{วิ่ง 2.0 m/s}{}
+\keytable{run20}{วิ่ง 2.0 m/s}{5}
+
+\section{การกระโดดขาเดียว}\label{sec:jump}
+ท่านี้ใช้ขาขวาเป็นหลักและทำให้ข้อต่อแตะเพดานนานที่สุด ankle pitch ขวาอยู่ที่ 50 N·m รวม 253 ms (สูงสุด 516 ms) และ hip roll ขวาอยู่ที่ 88 N·m รวม 60 ms (สูงสุด 85 ms) หุ่นยังทำท่าจนจบได้ทั้ง 6 run
+
+ก่อนถูกจำกัดแรง ตัวควบคุมขอแรงบิดที่ ankle ประมาณ 73 N·m และที่ hip roll ประมาณ 115 N·m (seed 0) ตัวเลขนี้ไม่ใช่แรงบิดที่ท่าต้องการจริง เพราะเมื่อแรงถูกจำกัด ท่าจะคลาดจากเป้าหมายและตัวควบคุม PD จะขอแรงเพิ่มขึ้น
+\scenestrip{jump}{กระโดดขาเดียว}
+\sysfig{jump}{กระโดดขาเดียว}{}
+\keytable{jump}{กระโดดขาเดียว}{6}
+
+\chapter{อภิปรายผล}
+\section{นัยต่อการเลือกมอเตอร์}
+\begin{description}[leftmargin=0pt,style=unboxed]
+\item[ankle pitch] เป็นข้อที่ตึงที่สุดเมื่อเทียบกับเพดาน การเดิน 0.5 m/s ใช้ถึง 90\% ของเพดานแล้ว หุ่นที่ต้องวิ่งหรือกระโดดควรพิจารณาเผื่อแรงบิดข้อเท้ามากกว่า 50 N·m
+\item[knee] รับแรงบิดสูงในช่วงสั้น กรณีวิ่ง 2.0 m/s เข่าซ้ายมี peak 126 N·m ค่าเฉลี่ย 50 ms 113 N·m แต่ RMS เพียง 32 N·m อัตราส่วน peak ต่อ RMS ประมาณ 4 เท่า ความสามารถรับแรงบิดช่วงสั้นจึงน่าจะเป็นตัวกำหนดมอเตอร์มากกว่าภาระความร้อนต่อเนื่อง ทั้งนี้ต้องยืนยันด้วยแบบจำลองความร้อนของมอเตอร์
+\item[hip roll และ hip yaw] รับแรงบิดสูงที่ความเร็วต่ำ โดย hip roll ขวาถึง 88 N·m ในท่ากระโดด และความเร็วไม่เกินประมาณ 7 rad/s
+\item[แขนและเอว] แขนใช้แรงบิดสูงสุดไม่เกิน 14 N·m จากเพดาน 25 N·m แต่ waist roll ในท่ากระโดดมีค่าสูงสุดข้าม seed ถึง 48 N·m จากเพดาน 50 N·m (มัธยฐาน 26 N·m) จึงไม่ควรลดขนาดมอเตอร์เอวตามผลของการเดิน ผลนี้ยังไม่รวมการยกหรือดันวัตถุ
+\end{description}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/fig_run20_torque_speed.png}\caption[จุดทำงานแรงบิด--ความเร็ว กรณีวิ่ง 2.0 m/s]{จุดทำงานแรงบิด--ความเร็วของข้อต่อขา กรณีวิ่ง 2.0 m/s (seed 0) ใช้ทาบกับกราฟสมรรถนะของมอเตอร์ที่พิจารณา}\label{fig:op-run20}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/fig_run20_peak_duration.png}\caption[ค่าสูงสุดเทียบกับระยะเวลา กรณีวิ่ง 2.0 m/s]{ค่าสูงสุดเทียบกับระยะเวลาเฉลี่ยของข้อต่อขา กรณีวิ่ง 2.0 m/s (สูงสุดข้าม 5 seed)}\label{fig:pd-run20}\end{figure}
+\section{นัยต่อระบบไฟฟ้า}
+ช่วงที่ต้องตรวจสอบการรับกำลังไหลกลับคือการหยุดจากการวิ่งและการลงพื้น ค่า $P_\mathrm{sys}^-$ เป็นขอบบนของกำลังที่อาจไหลกลับเข้า DC bus ก่อนหักการสูญเสียและโหลดคงที่ กำลังไฟฟ้าจริงต้องคำนวณเพิ่มจากอัตราทด ค่าคงที่แรงบิด ความต้านทานขดลวด และประสิทธิภาพไดรเวอร์
+
+พลังงานที่ทั้งตัวคืนตลอด run วิ่ง 2.0 m/s อยู่ที่ 441 J (สูงสุด 501 J) ซึ่งน้อยมากเมื่อเทียบกับความจุแบตเตอรี่ 421 Wh หรือประมาณ 1.5 MJ ตามโบรชัวร์ของผู้จัดจำหน่าย \cite{brochure} ประเด็นของการออกแบบจึงเป็นการรับกำลังสูงช่วงสั้นมากกว่าการเก็บพลังงานคืน
+\section{ข้อจำกัด}
+\begin{itemize}
+\item ใช้ policy เดียว หุ่นจริงที่ใช้ตัวควบคุมอื่นอาจรับภาระต่างไป และยังไม่ได้เทียบผลกับการวัดบน G1 จริง
+\item ค่าสูงสุดในช่วงเท้ากระแทกพื้นแกว่งประมาณ $\pm20$--$40\%$ ตาม seed และ time step ค่าเฉลี่ย 50 ms และพลังงานเชื่อถือได้มากกว่าค่าชั่วขณะ
+\item ข้อที่ชนเพดานอาจต้องการแรงบิดมากกว่าค่าที่บันทึกได้
+\item planner ทำงานแบบ synchronous ที่ 10 Hz จึงไม่มีความหน่วงแบบระบบบนหุ่นจริง
+\item มวล ความยาวขา และอัตราทดของหุ่นที่ทีมจะสร้างต่างจาก G1 จึงต้องจำลองซ้ำด้วยแบบจำลองของหุ่นนั้น
+\end{itemize}
+
+\chapter{สรุปและงานต่อไป}
+\section{สรุปผล}
+งานรอบที่ 1 ได้ภาระทางกลครบ 29 ข้อต่อของ G1 ใน 5 กรณี จาก 26 run ภาระที่ควรใช้กำหนดขนาดมอเตอร์ขามาจากการวิ่ง การหยุด และการกระโดด ไม่ใช่การเดิน ข้อที่วิกฤตคือ ankle pitch ซึ่งแตะเพดาน 50 N·m และ knee ซึ่งมีแรงบิดสูงสุด 131 N·m กำลังกลสุทธิที่ทั้งตัวคืนสูงสุดประมาณ 1.2 kW แต่ลดเหลือ 831 W เมื่อเฉลี่ย 50 ms ในกรณีวิ่ง และ 884 W ในกรณีกระโดด
+\section{งานต่อไป}\label{sec:future}
+\begin{enumerate}
+\item \textbf{บันไดและการลุกนั่ง} ต้องมีข้อมูลท่าทางของ G1 และฉากบันไดหรือเก้าอี้ ทางเลือกหนึ่งคือชุดข้อมูล BONES-SEED ที่ใช้ฝึก SONIC \cite{seed} ซึ่งต้องขอสิทธิ์และตรวจเงื่อนไขการใช้งานก่อน และยังไม่ทราบว่ามีท่าที่ต้องการหรือไม่ อีกทางหนึ่งคือ policy ที่รับรู้สภาพแวดล้อม เช่น VideoMimic \cite{videomimic}
+\item \textbf{แบบจำลองไฟฟ้า} เพิ่มอัตราทด ค่าคงที่มอเตอร์ และประสิทธิภาพ เพื่อแปลงกำลังกลเป็นกระแสและกำลังที่แบตเตอรี่
+\item \textbf{การยืนยันกับหุ่นจริง} วัดแรงดันและกระแสแบตเตอรี่ของ G1 ขณะเดินและหยุดจากการวิ่ง แล้วเทียบกับผลจำลอง
+\end{enumerate}
+
+\begin{thebibliography}{9}\addcontentsline{toc}{chapter}{เอกสารอ้างอิง}\raggedright
+\bibitem{unitree} Unitree Robotics, ``Unitree G1,'' หน้าผลิตภัณฑ์. \url{https://www.unitree.com/g1} (เข้าถึง 21 ธันวาคม 2569).
+\bibitem{brochure} ``Unitree G1 Brochure EN 2025.4.2,'' 2025. \url{https://www.jecafair.jp/online2025/wp-content/uploads/2025/04/G1-Brochure-EN-2025.4.2.pdf}
+\bibitem{gr00t} NVIDIA, ``GR00T-WholeBodyControl,'' GitHub repository. \url{https://github.com/NVlabs/GR00T-WholeBodyControl}
+\bibitem{mujoco} E. Todorov, T. Erez, and Y. Tassa, ``MuJoCo: A physics engine for model-based control,'' in \emph{Proc. IEEE/RSJ Int. Conf. Intelligent Robots and Systems (IROS)}, 2012, pp. 5026--5033.
+\bibitem{sonic} Z. Luo \emph{et al.}, ``SONIC: Supersizing Motion Tracking for Natural Humanoid Whole-Body Control,'' arXiv:2511.07820, 2025.
+\bibitem{seed} NVIDIA, ``Training Data,'' GR00T-WholeBodyControl documentation. \url{https://nvlabs.github.io/GR00T-WholeBodyControl/user_guide/training_data.html}
+\bibitem{videomimic} A. Allshire \emph{et al.}, ``Visual Imitation Enables Contextual Humanoid Control,'' arXiv:2505.03729, 2025.
+\end{thebibliography}
+
+\appendix
+\renewcommand{\thechapter}{\ifcase\value{chapter}\or ก\or ข\or ค\fi}
+\titleformat{\chapter}[block]{\LARGE\bfseries\color{accent}}{ภาคผนวก \thechapter}{0.7em}{}
+\chapter{ผลรายข้อต่อครบ 29 ข้อ}
+ค่าทุกตารางเป็นมัธยฐาน (สูงสุด) ข้าม seed ตลอด run
+\newcommand{\fulltable}[2]{\begin{table}[H]\centering\caption{ผลรายข้อต่อ กรณี#2}\label{tab:full-#1}\setstretch{1.05}\resizebox{\linewidth}{!}{\input{tables/full_#1.tex}}\end{table}}
+\fulltable{walk05}{เดิน 0.5 m/s}\clearpage
+\fulltable{walkdef}{เดินปกติ}\clearpage
+\fulltable{run15}{วิ่ง 1.5 m/s}\clearpage
+\fulltable{run20}{วิ่ง 2.0 m/s}\clearpage
+\fulltable{jump}{กระโดดขาเดียว}
+
+\chapter{กราฟแรงบิด ความเร็ว และกำลังตามเวลา}
+แต่ละภาพเป็น seed 0 แถบสีแสดงค่าต่ำสุดถึงสูงสุดในช่อง 5 ms เส้นทึบคือ \texttt{ctrlrange} เส้นประคือ 80\% และเส้นจุดคือ 120 N·m ของข้อเข่า
+\newcommand{\tsfig}[2]{\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{figures/fig_#1_timeseries.png}\caption{ผลตามเวลา กรณี#2}\label{fig:ts-#1}\end{figure}}
+\tsfig{walk05}{เดิน 0.5 m/s}\tsfig{walkdef}{เดินปกติ}\tsfig{run15}{วิ่ง 1.5 m/s}\tsfig{run20}{วิ่ง 2.0 m/s}\tsfig{jump}{กระโดดขาเดียว}
+
+\chapter{ชุดข้อมูลและการทำซ้ำ}
+ชุดข้อมูลทั้งหมดอยู่ในไฟล์ \code{G1_load_sim_round1_full.zip} รวมรายงานฉบับนี้ CSV กราฟ ภาพจากการจำลอง และสคริปต์ ไฟล์ \code{SHA256SUMS.txt} ในชุดใช้ตรวจว่าไฟล์ตรงกับต้นฉบับ
+\begin{table}[H]\centering\small\caption{ไฟล์ในชุดข้อมูล}\label{tab:files}
+\begin{tabularx}{\linewidth}{@{}L{7.9cm}Y@{}}\toprule
+ไฟล์ & เนื้อหา\\\midrule
+\code{timeseries_<case>_s<seed>.csv} & $\tau$, $\omega$, $P$ ของทุกข้อและ $P_\mathrm{sys}$ ที่ 1 kHz\\
+\code{events_<case>_s<seed>.csv} & ช่วงที่แรงบิดถึง 50, 80 และ 100\% ของเพดาน และช่วงที่กำลังเป็นลบ\\
+\code{summary_joints_<case>.csv} & ตัวชี้วัดราย seed ช่วง และข้อต่อ\\
+\code{summary_joints_<case>_across_seeds.csv} & มัธยฐานและค่าสูงสุดข้าม seed\\
+\code{summary_system_<case>.csv} & กำลังและพลังงานของทั้งตัว\\
+\code{runs_<case>.csv} & สถานะการล้ม จำนวนข้อมูล และเวอร์ชันของตัวจำลอง\\
+\code{fig_<case>_*.png}, \code{strip_<case>.png} & กราฟและภาพจากการจำลอง\\\bottomrule
+\end{tabularx}\end{table}
+โดย \code{<case>} คือ \code{walk05}, \code{walkdef}, \code{run15}, \code{run20} หรือ \code{jump} สคริปต์หลักคือ \code{sonic_runner.py} (จำลองและบันทึก), \code{planner_reference.py} (คำสั่งเดินและวิ่ง), \code{load_metrics.py} (คำนวณตัวชี้วัด) และ \code{make_figures.py} (สร้างกราฟ) ตารางผลและกราฟเปรียบเทียบในเล่มนี้สร้างจาก CSV ด้วย \code{gen_assets.py}
+
+\end{document}
