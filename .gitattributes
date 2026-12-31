@@ -1,0 +1,3 @@
+extras/explorer/** linguist-documentation
+report/latex/** linguist-documentation
+*.pdf binary

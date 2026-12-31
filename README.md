@@ -1,108 +1,82 @@
-# G1 Motor Load Analysis (รอบที่ 1)
+# Unitree G1 Joint Load Analysis
 
-วิเคราะห์ภาระทางกลรายข้อต่อของ Unitree G1 (29 DoF) ด้วย MuJoCo เพื่อใช้อ้างอิงตอนเลือกมอเตอร์ ออกแบบระบบไฟฟ้า แบตเตอรี่ และโครงสร้างของหุ่นฮิวแมนนอยด์ที่ทีมพัฒนา
+English | [ไทย](README_TH.md)
 
-สถานะ: รอบที่ 1 (เดิน วิ่ง กระโดดบนพื้นเรียบ) เสร็จ ส่วนบันไดและลุกนั่งยังไม่ได้จำลอง
+How much torque and power does each joint of a humanoid need when it walks, runs and jumps? I simulated a 29-DoF Unitree G1 in MuJoCo, recorded every joint at 10 kHz, and turned the results into load figures for choosing motors, power electronics and batteries for a humanoid our team is building.
 
-## ข้อสรุปหลัก
+![G1 walking, running at 2 m/s and jumping on one leg in simulation](docs/images/motions.gif)
 
-1. ภาระสูงสุดเกิดตอนเปลี่ยนสถานะ (เริ่ม หยุด ลงพื้น) ไม่ใช่ตอนเดินหรือวิ่งคงที่ จึงไม่ควร size มอเตอร์ขาจากการเดินอย่างเดียว
-2. **Ankle pitch ตึงที่สุด:** เดิน 0.5 m/s ใช้ 90% ของเพดาน 50 N·m แล้ว และกระโดดแตะเพดานรวม 253 ms (สูงสุด 516 ms)
-3. **Knee เป็นภาระช่วงสั้น:** วิ่ง 2.0 m/s มี peak 126 N·m (สูงสุด 131) เกิน 120 N·m ที่ Unitree ประกาศสำหรับ EDU แต่ RMS เพียง 32 N·m
-4. **กำลังกลที่คืนตอนหยุดวิ่ง 2.0 m/s:** 1,079 W (สูงสุด 1,240) เหลือ 768 W (สูงสุด 831) เมื่อเฉลี่ย 50 ms
-5. **Waist roll ห้ามลดขนาดตามผลเดิน:** ตอนกระโดดสูงสุดข้าม seed 48 จากเพดาน 50 N·m (มัธยฐาน 26)
+**26 runs, 5 motions, 29 joints, no falls.**
 
-ตัวเลขเป็นมัธยฐานข้าม seed ค่าในวงเล็บคือสูงสุดข้าม seed
+## Key results
 
-## ผลตามกรณี
+| Motion | Speed reached | Knee peak torque | Ankle pitch peak torque | Peak power returned by the whole body |
+|---|---|---|---|---|
+| Walk, 0.5 m/s | 0.49 m/s | 34 (39) N·m | 45 (47) N·m | 62 (68) W |
+| Walk, default speed | 0.89 m/s | 48 (51) N·m | 50 (50) N·m, at limit | 140 (169) W |
+| Run, 1.5 m/s command | 1.69 m/s | 105 (111) N·m | 49 (50) N·m | 1,035 (1,106) W |
+| Run, 2.0 m/s command | 2.05 m/s | 126 (131) N·m | 50 (50) N·m, at limit | 1,079 (1,240) W |
+| One-leg jump | - | 111 (117) N·m | 50 (50) N·m, at limit | 747 (1,231) W |
 
-| Case | ความเร็วจริง | Seeds | ภาระเด่น |
-|---|---|---|---|
-| `walk05` เดิน 0.5 m/s | 0.49 m/s | 5 | ankle pitch ซ้าย 45 (47) N·m ไม่มีข้อใดถึงเพดาน |
-| `walkdef` เดินปกติ | 0.89 m/s | 5 | ankle pitch ซ้ายแตะเพดาน 2 (34) ms |
-| `run15` วิ่งคำสั่ง 1.5 m/s | 1.69 m/s | 5 | ทั้งตัวคืนกำลังกลตอนหยุด 1,035 (1,106) W |
-| `run20` วิ่งคำสั่ง 2.0 m/s | 2.05 m/s | 5 | knee ซ้าย 126 (131) N·m, ankle pitch ขวาแตะเพดาน 95 (122) ms |
-| `jump` กระโดดขาเดียว | - | 6 | ankle pitch ขวาแตะเพดาน 253 (516) ms, hip roll ขวาที่ 88 N·m รวม 60 (85) ms |
+Median across seeds, with the maximum across seeds in brackets. For each joint, the more heavily loaded side is shown.
 
-รวม 26 run ไม่ล้มทุก run
+### 1. The ankle runs out of torque first
 
-## วิธีการ
+![Peak torque of each leg joint as a percentage of its limit](docs/images/peak_torque_by_joint.png)
 
-- แบบจำลอง G1 29 DoF จาก `NVlabs/GR00T-WholeBodyControl` ไม่มีมือ ไม่ถือของ
-- Policy GEAR-SONIC ที่ 50 Hz + PD ทุก step, time step 0.1 ms
-- MuJoCo 3.3.4 (เดิน/วิ่ง) และ 4.0.1 (กระโดด)
-- `P = τ × ω` โดยใช้ ω เฉลี่ยระหว่างต้นและท้าย step
-- ที่ time step 5 ms ค่า peak กำลังสูงเกินจริง 2-3 เท่า
+Ankle pitch already uses 90% of its 50 N·m limit when walking at 0.5 m/s. In the jump it sits at the limit for 253 ms in total, so the real demand may be higher than the simulation can show.
 
-## ข้อจำกัดก่อนนำตัวเลขไปใช้
+### 2. The knee needs peak torque, not continuous torque
 
-- เป็นกำลังกลที่ข้อต่อ ยังไม่รวม loss ของมอเตอร์ เกียร์ และไดรเวอร์ กำลังลบจึงไม่ใช่ไฟที่ไหลกลับเข้าแบต
-- ยังไม่ได้เทียบกับการวัดบน G1 จริง และใช้ policy เดียว
-- `ctrlrange` ใน MJCF ไม่ใช่ข้อกำหนดของโรงงาน และข้อที่ชนเพดานอาจต้องการแรงมากกว่าที่บันทึกได้
-- Peak ตอนเท้ากระแทกแกว่ง ±20-40% ตาม seed และ time step ให้เชื่อค่าเฉลี่ย 50 ms และพลังงานมากกว่า
-- มวล ความยาวขา และอัตราทดของหุ่นใหม่ต่างจาก G1 จึงต้องจำลองซ้ำด้วยแบบจำลองของหุ่นนั้น
+At 2.0 m/s the knee peaks at 126 N·m, above the 120 N·m Unitree lists for the G1 EDU, but its RMS is only 32 N·m. That points to a motor with good short-term overload capacity rather than a larger continuous rating.
 
-## งานต่อไป
+### 3. Stopping is the hard case for the power system
 
-1. บันไดและลุกนั่ง: ต้องหา motion data ของ G1 และตรวจ licence ก่อน (BONES-SEED เป็น gated dataset)
-2. เพิ่มแบบจำลองไฟฟ้า: อัตราทด, Kt, ความต้านทานขดลวด, ประสิทธิภาพไดรเวอร์
-3. วัดแรงดันและกระแสแบตของ G1 จริงตอนเดินและหยุดวิ่ง แล้วเทียบกับ sim
+![Whole-body mechanical power while running at 2 m/s](figures/fig_run20_system.png)
 
-## ไฟล์ใน repo
+The largest returned power comes when the robot brakes from a run, not during steady running. It is brief: averaged over 50 ms, 1,079 W falls to 768 W.
 
-| โฟลเดอร์ | เนื้อหา |
+![Returned power against averaging window](docs/images/returned_power.png)
+
+### 4. Walking alone would undersize the waist
+
+In the jump, waist roll reached 48 of its 50 N·m limit in the worst seed (median 26 N·m).
+
+More plots, including torque-speed operating points for every motion, are in [`figures/`](figures). The full write-up is the [35-page report](report/G1_study_report_round1.pdf) (Thai, with an English abstract).
+
+## How I tested it
+
+- **Robot model:** 29-DoF G1 without hands, from NVIDIA's GR00T-WholeBodyControl.
+- **Controller:** NVIDIA's pretrained GEAR-SONIC policy at 50 Hz, with PD control at every physics step.
+- **Motions:** each run stands, starts, holds speed, stops and stands again, so that transitions are measured too. Walking and running use 5 random seeds each, the jump uses 6.
+- **Power:** `P = τ × ω` per joint, and the whole-body figure sums all joints at the same instant instead of adding separate peaks.
+- **Time step:** 0.1 ms. At 5 ms, peak power came out 2 to 3 times too high (ankle: 279 W against 92 W).
+
+## Limits
+
+- Simulation only. It has not been checked against a real G1.
+- Mechanical power at the joints. Motor, gearbox and driver losses are not included, so returned power is not the power that reaches the battery.
+- One controller. Another policy would load the joints differently.
+- Impact peaks vary by about 20 to 40% with seed and time step. The 50 ms averages and energies are more reliable.
+- Torque limits come from the simulation model, not from a motor datasheet.
+
+Not done yet: stairs, sit-to-stand, and an electrical model of the motors.
+
+## Repository
+
+| Path | Contents |
 |---|---|
-| `report/` | `G1_study_report_round1.pdf` (รายงานการศึกษา 35 หน้า), `team_report_round1.pdf/.md` (รายงานทีม), `load_benchmark_round1.md` และ `latex/` (ต้นฉบับ XeLaTeX) |
-| `data/` | สรุปรายข้อต่อ (ข้าม seed) และทั้งตัว (ราย seed), เหตุการณ์รายข้อต่อ, สถานะราย run และข้อมูลตามเวลา |
-| `figures/` | กราฟ 20 ไฟล์ และภาพลำดับท่าทาง 5 ไฟล์ |
-| `explorer/` | หน้าเว็บดูผลพร้อมวิดีโอ 5 กรณี เปิด `index.html` ในเบราว์เซอร์ |
-| `scripts/` | รัน simulation, คำนวณตัวชี้วัด, สร้างกราฟและวิดีโอ |
-| `docs/` | `SONIC_PORT_SPEC.md` รายละเอียดการต่อ policy SONIC เข้ากับ MuJoCo |
+| [`report/`](report) | Reports (Thai) and LaTeX source |
+| [`figures/`](figures) | Plots and motion strips for all five motions |
+| [`data/`](data) | Summary tables per joint and for the whole robot, load events, 10 ms envelopes |
+| [`scripts/`](scripts) | Simulation runner, metrics, plots and rendering |
+| [`docs/`](docs) | Notes on connecting the SONIC policy to MuJoCo |
+| [`extras/explorer/`](extras/explorer) | Optional interactive viewer for the same data |
 
-### ข้อมูลใน `data/`
+Larger data is in the releases: [1 kHz time series](https://github.com/Pond141205/g1-motor-load-analysis/releases/tag/round1-data) (66 MB) and [0.1 ms raw records](https://github.com/Pond141205/g1-motor-load-analysis/releases/tag/round1-raw) for walking and running (3.7 GB).
 
-- `summary_joints_<case>_across_seeds.csv`: มัธยฐานและค่าสูงสุดข้าม seed รายข้อต่อ แยกตามช่วง
-- `summary_system_<case>.csv`: กำลังและพลังงานรวมทั้งตัว ราย seed แยกตามช่วง
-- `events_<case>.csv`: เหตุการณ์แรงบิดสูงและช่วงคืนกำลังกลของทุก seed
-- `runs_<case>.csv`: ล้มหรือไม่ และความสูงต่ำสุดของ pelvis
-- `envelope10ms_<case>_s<seed>.csv.gz`: ค่าต่ำสุด/สูงสุดในทุกช่วง 10 ms โดย seed 0 มีครบ 29 ข้อ ส่วน seed อื่นมีเฉพาะบางข้อ
+The CSV files in `data/` were rebuilt from the viewer's data, and the scripts were restored from the project history and have not been re-run since. File details and rebuild steps are in the [Thai README](README_TH.md). Re-running the simulation also needs GR00T-WholeBodyControl, the SONIC models and a separate recorder project, which are not included.
 
-### ข้อมูลละเอียด 1 kHz
+## Credits
 
-ดาวน์โหลดจาก release [Round 1 data (1 kHz)](https://github.com/Pond141205/g1-motor-load-analysis/releases/tag/round1-data) ไฟล์ `G1_load_round1_1khz_csv.zip` (66 MB) แยกไว้นอก git เพื่อไม่ให้ history ใหญ่
-
-- `timeseries_<case>_s<seed>.csv.gz`: ข้อมูลตามเวลาครบ 26 run
-- `summary_joints_<case>.csv`: สรุปรายข้อต่อแยกราย seed
-- `README_DATA.md`: คำอธิบายคอลัมน์ของชุดข้อมูลต้นฉบับ (บางไฟล์ที่อ้างถึงอยู่ใน `data/` และ `report/` ไม่ได้อยู่ใน zip นี้)
-
-ไฟล์ใน release มาจากชุดข้อมูลต้นฉบับโดยตรง
-
-### ข้อมูลดิบ 0.1 ms
-
-ดาวน์โหลดจาก release [Round 1 raw data (0.1 ms)](https://github.com/Pond141205/g1-motor-load-analysis/releases/tag/round1-raw)
-
-- `timeseries_raw_<case>_s<seed>.npz`: เดินและวิ่งครบ 20 run (3.67 GB)
-- `raw_run_metadata.zip`: manifest และผลตรวจคุณภาพของแต่ละ run
-- `SHA256SUMS_raw.txt`: ใช้ตรวจไฟล์ด้วย `sha256sum -c`
-
-### ที่มาของไฟล์
-
-ไฟล์ใน repo (ไม่รวม release ทั้งสองชุด) กู้จากรายงาน, Load Explorer และประวัติงานเดิม ไม่ได้คัดลอกจาก zip ต้นฉบับ
-
-- CSV สร้างคืนจากข้อมูลใน `explorer/index.html` ด้วย `scripts/export_explorer_csv.py` จึงมีความละเอียดเท่าที่ explorer เก็บไว้
-- สคริปต์และ LaTeX สร้างคืนจากประวัติการแก้ไข ผ่านการตรวจ syntax แต่ยังไม่ได้รัน simulation ซ้ำ
-- PDF 35 หน้า compile ใหม่จาก LaTeX และ CSV ข้างต้น
-
-### สิ่งที่ยังไม่มี
-
-- ข้อมูลดิบ 0.1 ms ของกระโดด 6 run ไม่พบในโฟลเดอร์งานเดิม มีเฉพาะ 1 kHz
-
-### การรันซ้ำ
-
-ต้องมี [GR00T-WholeBodyControl](https://github.com/NVlabs/GR00T-WholeBodyControl), โมเดล GEAR-SONIC และโปรเจกต์ `neural-inspector-live` (ตัวบันทึกข้อมูล) ซึ่งไม่ได้รวมไว้ที่นี่ ค่า path เริ่มต้นในสคริปต์อิงเครื่องเดิม ต้องแก้หรือส่งผ่าน argument
-
-```bash
-python3 scripts/export_explorer_csv.py explorer/index.html data   # สร้าง CSV
-cd report/latex && python3 gen_assets.py ../../data                # สร้างตารางและกราฟของรายงาน
-xelatex main.tex                                                   # รัน 3 รอบ
-```
+Robot model and GEAR-SONIC policy: [NVlabs/GR00T-WholeBodyControl](https://github.com/NVlabs/GR00T-WholeBodyControl). Simulator: [MuJoCo](https://mujoco.org). The robot is made by Unitree. This project is not affiliated with either company.
