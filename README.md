@@ -67,9 +67,19 @@
 - `runs_<case>.csv`: ล้มหรือไม่ และความสูงต่ำสุดของ pelvis
 - `envelope10ms_<case>_s<seed>.csv.gz`: ค่าต่ำสุด/สูงสุดในทุกช่วง 10 ms โดย seed 0 มีครบ 29 ข้อ ส่วน seed อื่นมีเฉพาะบางข้อ
 
+### ข้อมูลละเอียด 1 kHz
+
+ดาวน์โหลดจาก release [Round 1 data (1 kHz)](https://github.com/Pond141205/g1-motor-load-analysis/releases/tag/round1-data) ไฟล์ `G1_load_round1_1khz_csv.zip` (66 MB) แยกไว้นอก git เพื่อไม่ให้ history ใหญ่
+
+- `timeseries_<case>_s<seed>.csv.gz`: ข้อมูลตามเวลาครบ 26 run
+- `summary_joints_<case>.csv`: สรุปรายข้อต่อแยกราย seed
+- `README_DATA.md`: คำอธิบายคอลัมน์ของชุดข้อมูลต้นฉบับ (บางไฟล์ที่อ้างถึงอยู่ใน `data/` และ `report/` ไม่ได้อยู่ใน zip นี้)
+
+ไฟล์ใน release มาจากชุดข้อมูลต้นฉบับโดยตรง
+
 ### ที่มาของไฟล์
 
-ชุดนี้กู้จากรายงาน, Load Explorer และประวัติงานเดิม ไม่ได้คัดลอกจาก zip ต้นฉบับ
+ไฟล์ใน repo (ไม่รวม release) กู้จากรายงาน, Load Explorer และประวัติงานเดิม ไม่ได้คัดลอกจาก zip ต้นฉบับ
 
 - CSV สร้างคืนจากข้อมูลใน `explorer/index.html` ด้วย `scripts/export_explorer_csv.py` จึงมีความละเอียดเท่าที่ explorer เก็บไว้
 - สคริปต์และ LaTeX สร้างคืนจากประวัติการแก้ไข ผ่านการตรวจ syntax แต่ยังไม่ได้รัน simulation ซ้ำ
@@ -77,8 +87,8 @@
 
 ### สิ่งที่ยังไม่มี
 
-- `timeseries_*.csv` ที่ 1 kHz และ `summary_joints_<case>.csv` แยกราย seed (อยู่ใน `G1_load_sim_round1_full.zip`)
-- ข้อมูลดิบ 0.1 ms `timeseries.npz` (อยู่ในเครื่องที่ใช้รัน)
+- ข้อมูลดิบ 0.1 ms `timeseries.npz` ของเดินและวิ่ง 20 run (3.67 GB) เก็บอยู่ในเครื่องที่ใช้รันเท่านั้น
+- ข้อมูลดิบ 0.1 ms ของกระโดด 6 run ไม่พบในโฟลเดอร์งานเดิม มีเฉพาะ 1 kHz
 
 ### การรันซ้ำ
 
